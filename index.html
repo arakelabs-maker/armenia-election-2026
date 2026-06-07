@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armenia Elections 2026 — Live Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #D90012;
+    --blue: #0033A0;
+    --gold: #F5A623;
+    --dark: #0A0A0F;
+    --surface: #12121A;
+    --card: #1A1A26;
+    --border: #2A2A3A;
+    --text: #E8E8F0;
+    --muted: #666680;
+    --green: #2ECC71;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(217,0,18,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 80%, rgba(0,51,160,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+  header { padding: 32px 20px 20px; position: relative; }
+  .flag-stripe { display: flex; height: 3px; width: 100%; margin-bottom: 28px; border-radius: 2px; overflow: hidden; }
+  .flag-stripe span { flex: 1; }
+  .flag-stripe .s1 { background: var(--red); }
+  .flag-stripe .s2 { background: var(--blue); }
+  .flag-stripe .s3 { background: var(--gold); }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 8vw, 64px); line-height: 0.95; letter-spacing: 1px; color: #fff; }
+  h1 span { color: var(--red); }
+  .badges { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; margin-top: 8px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(217,0,18,0.15); border: 1px solid rgba(217,0,18,0.4);
+    border-radius: 4px; padding: 8px 14px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    color: var(--red); letter-spacing: 2px; text-transform: uppercase; white-space: nowrap;
+  }
+  .wiki-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.3);
+    border-radius: 4px; padding: 6px 12px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    color: var(--green); letter-spacing: 1px; white-space: nowrap;
+  }
+  .live-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; animation: pulse 1.4s ease-in-out infinite; }
+  .wiki-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+  .subtitle { margin-top: 10px; font-size: 13px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.5px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: clamp(22px, 5vw, 36px); color: #fff; line-height: 1; }
+  .stat-val.green { color: var(--green); }
+  .stat-val.gold { color: var(--gold); }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; font-family: 'IBM Plex Mono', monospace; }
+  .status-banner {
+    background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--gold);
+    border-radius: 6px; padding: 14px 18px; margin-bottom: 24px;
+    font-size: 13px; color: var(--gold); font-family: 'IBM Plex Mono', monospace;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 3px; color: var(--muted); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .parties { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .party-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; transition: border-color 0.2s;
+    animation: fadeIn 0.5s ease both;
+  }
+  .party-card:hover { border-color: #3A3A50; }
+  .party-card.leader { border-color: rgba(217,0,18,0.4); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .party-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .party-rank { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--muted); width: 20px; text-align: center; flex-shrink: 0; }
+  .party-card.leader .party-rank { color: var(--red); }
+  .party-color { width: 10px; height: 32px; border-radius: 3px; flex-shrink: 0; }
+  .party-info { flex: 1; min-width: 0; }
+  .party-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .party-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .party-pct { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: #fff; line-height: 1; text-align: right; flex-shrink: 0; }
+  .party-tag { font-size: 9px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; background: rgba(245,166,35,0.15); color: var(--gold); border: 1px solid rgba(245,166,35,0.3); white-space: nowrap; }
+  .party-tag.red { background: rgba(217,0,18,0.12); color: #FF4455; border-color: rgba(217,0,18,0.3); }
+  .party-tag.green { background: rgba(46,204,113,0.12); color: var(--green); border-color: rgba(46,204,113,0.3); }
+  .bar-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 1.2s ease; }
+  .threshold-note { font-size: 10px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; margin-top: 5px; }
+
+  /* Wikipedia section */
+  .wiki-section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px; margin-bottom: 28px;
+  }
+  .wiki-content { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .wiki-content p { margin-bottom: 10px; }
+  .wiki-content p:last-child { margin-bottom: 0; }
+  .wiki-loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .wiki-error { color: #FF6B6B; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .wiki-timestamp { font-size: 10px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .wiki-timestamp a { color: var(--gold); text-decoration: none; }
+  .wiki-timestamp a:hover { text-decoration: underline; }
+
+  /* Updates */
+  .updates { display: flex; flex-direction: column; gap: 0; margin-bottom: 28px; }
+  .update-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); animation: fadeIn 0.4s ease both; }
+  .update-item:last-child { border-bottom: none; }
+  .update-time { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; padding-top: 2px; min-width: 55px; }
+  .update-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .update-text strong { color: #fff; }
+
+  /* Controls */
+  .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .refresh-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--text); cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .refresh-btn:hover { border-color: var(--green); color: #fff; }
+  #last-updated { font-size: 10px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  #countdown { font-size: 10px; color: var(--green); font-family: 'IBM Plex Mono', monospace; }
+
+  footer { border-top: 1px solid var(--border); padding: 20px; text-align: center; font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; line-height: 1.7; }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 480px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="flag-stripe"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+    <div class="header-top">
+      <h1>ARMENIA<br><span>VOTES</span> 2026</h1>
+      <div class="badges">
+        <div class="live-badge"><div class="live-dot"></div>ELECTION DAY</div>
+        <div class="wiki-badge"><div class="wiki-dot"></div>LIVE · Wikipedia</div>
+      </div>
+    </div>
+    <div class="subtitle">9th National Assembly · June 7, 2026 · Polls close 20:00 Yerevan (UTC+4)</div>
+  </header>
+
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val green">14.48%</div>
+        <div class="stat-label">Turnout (11AM)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">362,657</div>
+        <div class="stat-label">Votes Cast</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val gold">2,489,031</div>
+        <div class="stat-label">Registered Voters</div>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Polls open until 20:00 local time. Official results expected after closing. OSCE press conference June 8 at 15:00.
+    </div>
+
+    <!-- LIVE WIKIPEDIA SECTION -->
+    <div class="section-title">Live from Wikipedia — auto-updates every 2 min</div>
+    <div class="wiki-section">
+      <div id="wiki-content" class="wiki-content">
+        <div class="wiki-loading">
+          <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          Fetching latest from Wikipedia…
+        </div>
+      </div>
+    </div>
+
+    <!-- Poll standings -->
+    <div class="section-title">Pre-election poll averages — PolitPro (June 6, 2026)</div>
+    <div class="parties" id="parties-list"></div>
+
+    <!-- Live updates feed -->
+    <div class="section-title">Election day updates</div>
+    <div class="updates" id="updates-feed"></div>
+
+    <div style="padding-bottom: 20px;">
+      <div class="controls">
+        <button class="refresh-btn" onclick="fetchWikipedia(true)">
+          <svg id="refresh-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh Now
+        </button>
+        <div id="last-updated">Never refreshed</div>
+        <div id="countdown"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Live data via <a href="https://en.wikipedia.org/wiki/2026_Armenian_parliamentary_election" target="_blank">Wikipedia</a> (public API, free, updates in real-time) ·
+  Poll data: <a href="https://politpro.eu/en/armenia" target="_blank">PolitPro</a> ·
+  Updates: <a href="https://evnreport.com/elections/armenia-votes-2026-live-updates/" target="_blank">EVN Report</a><br>
+  Auto-refreshes every 2 minutes · No backend required · 100% free to host on GitHub Pages
+</footer>
+
+<script>
+// ── Party data ──────────────────────────────────────────────
+const parties = [
+  { name: "Civil Contract", desc: "PM Pashinyan · Pro-EU, peace deal", pct: 47.2, color: "#D90012", tag: "LEADING", tagClass: "red", threshold: true },
+  { name: "DOK", desc: "Democratic Opposition Bloc", pct: 12.9, color: "#2962FF", tag: "ABOVE 5%", tagClass: "green", threshold: true },
+  { name: "Strong Armenia", desc: "Samvel Karapetyan · New party", pct: 10.7, color: "#FF6D00", tag: "ABOVE 5%", tagClass: "green", threshold: true },
+  { name: "Hayastan Dashink", desc: "Ex-President Kocharyan · Pro-Russia", pct: 9.1, color: "#7B1FA2", tag: "ABOVE 5%", tagClass: "green", threshold: true },
+  { name: "MT", desc: "Mother Armenia · Nationalist", pct: 5.9, color: "#00897B", tag: "NEAR 5%", tagClass: "", threshold: true },
+  { name: "Bargavatch Hayastan", desc: "Prosperous Armenia · Tsarukyan", pct: 3.9, color: "#F5A623", tag: "BELOW 5%", tagClass: "", threshold: false },
+  { name: "Hanrapetutyun", desc: "Republic Party · Liberal", pct: 2.1, color: "#546E7A", tag: "BELOW 5%", tagClass: "", threshold: false },
+  { name: "Others", desc: "14 remaining parties", pct: 8.2, color: "#37474F", tag: "", tagClass: "", threshold: false },
+];
+
+// ── Updates feed ─────────────────────────────────────────────
+const updates = [
+  { time: "14:00", text: "<strong>180 foreign journalists</strong> accredited — 3× more than 2021, reflecting record international interest." },
+  { time: "13:42", text: "<strong>205 individuals under house arrest</strong> have voted as of 12:30 PM, escorted by law enforcement." },
+  { time: "12:00", text: "Turnout at <strong>14.48% (362,657 voters)</strong> as of 11AM — highest at this point in over a decade." },
+  { time: "10:30", text: "<strong>PM Pashinyan votes</strong> and tells reporters: 'Armenian citizens will be the winners of this election.'" },
+  { time: "08:00", text: "Polling stations open across <strong>2,005 locations</strong>. Ombudsman launches monitoring; hotline 116 activated." },
+];
+
+// ── Render parties ───────────────────────────────────────────
+function renderParties() {
+  const container = document.getElementById('parties-list');
+  container.innerHTML = '';
+  parties.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'party-card' + (i === 0 ? ' leader' : '');
+    card.style.animationDelay = (i * 0.07) + 's';
+    card.innerHTML = `
+      <div class="party-row">
+        <div class="party-rank">${i + 1}</div>
+        <div class="party-color" style="background:${p.color}"></div>
+        <div class="party-info">
+          <div class="party-name">${p.name}</div>
+          <div class="party-desc">${p.desc}</div>
+        </div>
+        ${p.tag ? `<div class="party-tag ${p.tagClass}">${p.tag}</div>` : ''}
+        <div class="party-pct">${p.pct}%</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(p.pct / 55) * 100}%; background:${p.color}"></div>
+      </div>
+      ${!p.threshold && p.tag ? `<div class="threshold-note">⚠ Below 5% threshold — would not enter parliament</div>` : ''}
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ── Render updates ────────────────────────────────────────────
+function renderUpdates() {
+  const feed = document.getElementById('updates-feed');
+  feed.innerHTML = '';
+  updates.forEach((u, i) => {
+    const item = document.createElement('div');
+    item.className = 'update-item';
+    item.style.animationDelay = (i * 0.1) + 's';
+    item.innerHTML = `<div class="update-time">${u.time}</div><div class="update-text">${u.text}</div>`;
+    feed.appendChild(item);
+  });
+}
+
+// ── Wikipedia live fetch ──────────────────────────────────────
+let countdownInterval = null;
+let secondsUntilNext = 120;
+
+async function fetchWikipedia(manual = false) {
+  const box = document.getElementById('wiki-content');
+  const icon = document.getElementById('refresh-icon');
+
+  if (manual) {
+    icon.classList.add('spin');
+    secondsUntilNext = 120;
+  }
+
+  box.innerHTML = `<div class="wiki-loading">
+    <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    Fetching latest from Wikipedia…
+  </div>`;
+
+  try {
+    // Use Wikipedia's public REST API — CORS-enabled, totally free
+    const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/2026_Armenian_parliamentary_election';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    // Also fetch the intro section text (more detail)
+    const url2 = `https://en.wikipedia.org/w/api.php?action=query&titles=2026_Armenian_parliamentary_election&prop=extracts&exintro=true&explaintext=true&format=json&origin=*`;
+    const res2 = await fetch(url2);
+    const data2 = await res2.json();
+    const pages = data2.query.pages;
+    const pageId = Object.keys(pages)[0];
+    const fullText = pages[pageId].extract || '';
+
+    // Take first ~800 chars of the full extract for display
+    const truncated = fullText.length > 900
+      ? fullText.substring(0, 900).replace(/\n+/g, ' ').trim() + '…'
+      : fullText.replace(/\n+/g, ' ').trim();
+
+    const lastModified = new Date(data.timestamp).toLocaleString('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+    });
+
+    box.innerHTML = `
+      <div class="wiki-content">
+        <p>${truncated}</p>
+      </div>
+      <div class="wiki-timestamp">
+        Wikipedia last edited: <strong>${lastModified}</strong> ·
+        <a href="https://en.wikipedia.org/wiki/2026_Armenian_parliamentary_election" target="_blank">View full article →</a>
+      </div>
+    `;
+
+    const now = new Date();
+    document.getElementById('last-updated').textContent =
+      'Updated: ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  } catch (err) {
+    box.innerHTML = `
+      <div class="wiki-error">
+        ⚠ Could not reach Wikipedia API. Check your connection and try again.<br>
+        <small style="opacity:0.6">${err.message}</small>
+      </div>
+      <div class="wiki-timestamp">
+        <a href="https://en.wikipedia.org/wiki/2026_Armenian_parliamentary_election" target="_blank">Open Wikipedia directly →</a>
+      </div>
+    `;
+  }
+
+  icon.classList.remove('spin');
+}
+
+// ── Countdown timer ───────────────────────────────────────────
+function startCountdown() {
+  secondsUntilNext = 120;
+  if (countdownInterval) clearInterval(countdownInterval);
+  countdownInterval = setInterval(() => {
+    secondsUntilNext--;
+    const m = Math.floor(secondsUntilNext / 60);
+    const s = secondsUntilNext % 60;
+    document.getElementById('countdown').textContent =
+      `Next refresh in ${m}:${String(s).padStart(2, '0')}`;
+    if (secondsUntilNext <= 0) {
+      fetchWikipedia(false);
+      secondsUntilNext = 120;
+    }
+  }, 1000);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+renderParties();
+renderUpdates();
+fetchWikipedia(false);
+startCountdown();
+</script>
+</body>
+</html>
